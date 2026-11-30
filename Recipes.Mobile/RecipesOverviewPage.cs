@@ -5,7 +5,8 @@ namespace Recipes.Mobile;
 public class RecipesOverviewPage : ContentPage
 {
     // Konstruktor der Seite
-    public RecipesOverviewPage()
+    // DI: the ViewModel is passed in (injected), the page doesn't create it with "new".
+    public RecipesOverviewPage(RecipesOverviewViewModel viewModel)
     {
         Title = "Recipes";
 
@@ -23,7 +24,7 @@ public class RecipesOverviewPage : ContentPage
         layout.Add(CreateRecipeList(), column: 0, row: 2);
 
         Content = layout;
-        BindingContext = new RecipesOverviewViewModel();
+        BindingContext = viewModel;
     }
 
     private static View CreateAddRecipeRow()
@@ -91,8 +92,9 @@ public class RecipesOverviewPage : ContentPage
             FontSize = 18,
             VerticalOptions = LayoutOptions.Center
         };
+        // Messaging: OneWay, because IsFavorite can now change (FavoriteUpdateMessage)
         favoriteLabel.SetBinding(IsVisibleProperty,
-            nameof(RecipeListItemViewModel.IsFavorite), BindingMode.OneTime);
+            nameof(RecipeListItemViewModel.IsFavorite), BindingMode.OneWay);
 
         var titleLabel = new Label { FontSize = 16, VerticalOptions = LayoutOptions.Center };
         titleLabel.SetBinding(Label.TextProperty,

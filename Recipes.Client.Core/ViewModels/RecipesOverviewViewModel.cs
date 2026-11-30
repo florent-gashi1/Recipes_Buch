@@ -1,20 +1,16 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Recipes.Client.Core.Services;
 
 namespace Recipes.Client.Core.ViewModels;
 
 public class RecipesOverviewViewModel : ObservableObject
 {
-    private const int NumberOfDemoRecipes = 2000;
     private const int DeselectDelayInMilliseconds = 300;
 
-    private static readonly string[] DemoTitles =
-    {
-        "Caesar Salad", "Spaghetti Carbonara", "Chicken Curry", "Rösti", "Fondue",
-        "Pancakes", "Tomato Soup", "Risotto", "Falafel", "Apple Pie"
-    };
-
+    private readonly IRecipeService _recipeService;
+    private readonly IFavoritesService _favoritesService;
     private RecipeListItemViewModel? _selectedRecipe;
     private string _newRecipeTitle = "";
     private string _statusMessage = "";
@@ -47,13 +43,17 @@ public class RecipesOverviewViewModel : ObservableObject
     public IRelayCommand AddRecipeCommand { get; }
     public IRelayCommand<RecipeListItemViewModel> RemoveRecipeCommand { get; }
 
-    public RecipesOverviewViewModel()
+    // DI: the services are passed in (injected), the ViewModel doesn't create them with "new".
+    public RecipesOverviewViewModel(IRecipeService recipeService, IFavoritesService favoritesService)
     {
+        _recipeService = recipeService;
+        _favoritesService = favoritesService;
+
         NavigateToSelectedDetailCommand = new AsyncRelayCommand(NavigateToSelectedDetail);
         AddRecipeCommand = new RelayCommand(AddRecipe, CanAddRecipe);
         RemoveRecipeCommand = new RelayCommand<RecipeListItemViewModel>(RemoveRecipe);
 
-        LoadDemoRecipes();
+        LoadRecipes();
         UpdateStatusMessage();
     }
 
@@ -90,16 +90,10 @@ public class RecipesOverviewViewModel : ObservableObject
         UpdateStatusMessage();
     }
 
-    private void LoadDemoRecipes()
+    private void LoadRecipes()
     {
-        for (var i = 0; i < NumberOfDemoRecipes; i++)
-        {
-            var number = i + 1;
-            var title = $"{DemoTitles[i % DemoTitles.Length]} #{number}";
-            var isFavorite = i % 3 == 0;
-
-            Recipes.Add(new RecipeListItemViewModel($"recipe-{number}", title, isFavorite));
-        }
+        foreach (var recipe in _recipeService.GetRecipes())
+            Recipes.Add(new RecipeListItemViewModel(recipe.Id, recipe.Title, _favoritesService.IsFavorite(recipe.Id)));
     }
 
     private void UpdateStatusMessage()

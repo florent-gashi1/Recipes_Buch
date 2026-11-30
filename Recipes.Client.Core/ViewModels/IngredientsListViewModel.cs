@@ -1,4 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Messaging;
+using Recipes.Client.Core.Messages;
 
 namespace Recipes.Client.Core.ViewModels;
 
@@ -13,8 +15,8 @@ public class IngredientsListViewModel : ObservableObject
         {
             if (SetProperty(ref _numberOfServings, value))
             {
-                // Collection: update every item when the servings change
-                Ingredients.ForEach(i => i.UpdateServings(value));
+                // Messaging: just announce the change, the ingredients react themselves
+                WeakReferenceMessenger.Default.Send(new ServingsChangedMessage(value));
             }
         }
     }

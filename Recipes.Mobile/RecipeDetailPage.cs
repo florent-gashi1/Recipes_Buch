@@ -5,10 +5,13 @@ namespace Recipes.Mobile;
 
 public class RecipeDetailPage : ContentPage
 {
-    private readonly RecipeDetailViewModel _viewModel = new();
+    private readonly RecipeDetailViewModel _viewModel;
 
-    public RecipeDetailPage()
+    // DI: the ViewModel is injected, the page doesn't create it with "new".
+    public RecipeDetailPage(RecipeDetailViewModel viewModel)
     {
+        _viewModel = viewModel;
+
         var titleLabel = new Label
         {
             FontAttributes = FontAttributes.Bold,
@@ -17,7 +20,12 @@ public class RecipeDetailPage : ContentPage
         titleLabel.SetBinding(
             Label.TextProperty,
             nameof(RecipeDetailViewModel.Title),
-            BindingMode.OneTime);
+            BindingMode.OneWay);
+
+        // Messaging: this button changes the favorite → the overview list updates its ★
+        var favoriteButton = new Button();
+        favoriteButton.SetBinding(Button.TextProperty, nameof(RecipeDetailViewModel.FavoriteButtonText));
+        favoriteButton.SetBinding(Button.CommandProperty, nameof(RecipeDetailViewModel.ToggleFavoriteCommand));
 
         var allergenCheckBox = new CheckBox();
         allergenCheckBox.SetBinding(
@@ -106,7 +114,7 @@ public class RecipeDetailPage : ContentPage
                 Padding = 10,
                 Children =
                 {
-                    titleLabel, allergenSection, servingsSection,
+                    titleLabel, favoriteButton, allergenSection, servingsSection,
                     ingredientsSection, shoppingListSection, instructionsSection,
                     navigationSection
                 }

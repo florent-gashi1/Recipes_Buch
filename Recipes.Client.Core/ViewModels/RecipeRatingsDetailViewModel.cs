@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Recipes.Client.Core.Services;
 
 namespace Recipes.Client.Core.ViewModels;
 
@@ -32,17 +33,10 @@ public class RatingGroup : List<UserReviewViewModel>
 
 public class RecipeRatingsDetailViewModel : ObservableObject
 {
-    public List<UserReviewViewModel> Reviews { get; } = new()
-    {
-        new("Anna", 5, "Best Caesar salad I've ever made!"),
-        new("Marco", 4.8, "Great dressing, I added extra garlic."),
-        new("Lea", 4.4, "Very good, the croutons tip is gold."),
-        new("Tom", 3, "Fine, but a bit too salty for me."),
-        new("Sara", 3.2, "Okay. My kids didn't like the anchovies."),
-        new("Jonas", 4.6, "Quick and tasty."),
-        new("Mia", 1.5, "Not my thing."),
-        new("Ben", 5, "Perfect for summer evenings."),
-    };
+    // Chapter 8 passes the id of the recipe; until then always recipe-1.
+    private const string DemoRecipeId = "recipe-1";
+
+    private readonly IRatingsService _ratingsService;
 
     // CollectionView grouping: list of groups
     private List<RatingGroup> _groupedReviews = new();
@@ -64,20 +58,33 @@ public class RecipeRatingsDetailViewModel : ObservableObject
         private set => SetProperty(ref _reportMessage, value);
     }
 
-    public RecipeRatingsDetailViewModel()
+    // DI: the ratings service is injected by the container
+    public RecipeRatingsDetailViewModel(IRatingsService ratingsService)
     {
-        // CollectionView grouping: group the reviews by rating
-        GroupedReviews = Reviews
-            .GroupBy(r => Math.Round(r.Rating / .5) * .5)
-            .OrderByDescending(g => g.Key)
-            .Select(g => new RatingGroup(g.Key.ToString(), g.ToList()))
-            .ToList();
+        _ratingsService = ratingsService;
 
         // CanExecute: only enabled while something is selected
         ReportReviewsCommand = new RelayCommand(ReportReviews, () => SelectedReviews.Any());
 
         // ObservableCollection: CollectionChanged re-checks CanExecute
         SelectedReviews.CollectionChanged += SelectedReviews_CollectionChanged;
+
+        _ = LoadData(DemoRecipeId);
+    }
+
+    // Loaded async: the page is already visible when GroupedReviews is set,
+    // so GroupedReviews must raise PropertyChanged (it does, via SetProperty).
+    private async Task LoadData(string recipeId)
+    {
+        var ratings = await _ratingsService.LoadRatings(recipeId);
+
+        // CollectionView grouping: group the reviews by rating
+        GroupedReviews = ratings
+            .Select(r => new UserReviewViewModel(r.ReviewerName, r.Rating, r.Review))
+            .GroupBy(r => Math.Round(r.Rating / .5) * .5)
+            .OrderByDescending(g => g.Key)
+            .Select(g => new RatingGroup(g.Key.ToString(), g.ToList()))
+            .ToList();
     }
 
     private void SelectedReviews_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)

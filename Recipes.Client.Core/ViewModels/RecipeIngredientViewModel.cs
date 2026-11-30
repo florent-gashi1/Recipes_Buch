@@ -1,4 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Messaging;
+using Recipes.Client.Core.Messages;
 
 namespace Recipes.Client.Core.ViewModels;
 
@@ -26,9 +28,13 @@ public class RecipeIngredientViewModel : ObservableObject
         baseAmount = amount;
         this.baseServings = baseServings;
         DisplayAmount = amount;
+
+        // Messaging: subscribe with a lambda; r = the receiver (this), m = the message
+        WeakReferenceMessenger.Default.Register<ServingsChangedMessage>(this, (r, m) =>
+            ((RecipeIngredientViewModel)r).UpdateServings(m.Value));
     }
 
-    public void UpdateServings(int servings)
+    private void UpdateServings(int servings)
     {
         var factor = servings / (double)baseServings;
         DisplayAmount = factor * baseAmount;

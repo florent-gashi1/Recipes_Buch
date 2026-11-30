@@ -10,7 +10,8 @@ public class ReviewsPage : ContentPage, IQueryAttributable
         FontSize = 22
     };
 
-    public ReviewsPage()
+    // DI: the ViewModel is injected, the page doesn't create it with "new".
+    public ReviewsPage(RecipeRatingsDetailViewModel viewModel)
     {
         Title = "Reviews";
 
@@ -105,7 +106,7 @@ public class ReviewsPage : ContentPage, IQueryAttributable
 
         Content = grid;
 
-        BindingContext = new RecipeRatingsDetailViewModel();
+        BindingContext = viewModel;
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
