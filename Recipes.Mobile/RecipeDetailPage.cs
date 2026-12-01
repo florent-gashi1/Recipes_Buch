@@ -131,24 +131,6 @@ public class RecipeDetailPage : ContentPage
     // DataTemplate: one ingredient row, BindingContext = one ingredient
     private static View CreateIngredientRow()
     {
-        var addButton = new Button { Text = "+", WidthRequest = 44, Padding = 0 };
-
-        // RelativeSource binding: command from the page ViewModel
-        addButton.SetBinding(Button.CommandProperty, new Binding(
-            nameof(RecipeDetailViewModel.AddToShoppingListCommand),
-            source: new RelativeBindingSource(
-                RelativeBindingSourceMode.FindAncestorBindingContext,
-                typeof(RecipeDetailViewModel))));
-
-        // CommandParameter "." = this row's item
-        addButton.SetBinding(Button.CommandParameterProperty, ".");
-
-        return CreateIngredientLine(addButton);
-    }
-
-    // DataTemplate: labels of one ingredient
-    private static View CreateIngredientLine(Button button)
-    {
         var nameLabel = new Label { FontAttributes = FontAttributes.Bold, FontSize = 16, VerticalOptions = LayoutOptions.Center };
         nameLabel.SetBinding(Label.TextProperty, new Binding(
             nameof(RecipeIngredientViewModel.IngredientName), BindingMode.OneTime, stringFormat: "{0}:"));
@@ -164,7 +146,7 @@ public class RecipeDetailPage : ContentPage
         return new HorizontalStackLayout
         {
             Spacing = 5,
-            Children = { button, nameLabel, amountLabel, measurementLabel }
+            Children = { nameLabel, amountLabel, measurementLabel }
         };
     }
 }

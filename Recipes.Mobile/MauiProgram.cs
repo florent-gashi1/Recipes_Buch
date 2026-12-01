@@ -25,17 +25,11 @@ public static class MauiProgram
 		builder.Services.AddSingleton<IRecipeService, DemoRecipeService>();   // builds 2000 recipes → only once
 		builder.Services.AddSingleton<IFavoritesService, FavoritesService>(); // keeps state → must be shared
 
-		// Factory: RatingsService needs a file stream, the container can't create that itself
-		builder.Services.AddSingleton<IRatingsService>(serviceProvider =>
-			new RatingsService(FileSystem.OpenAppPackageFileAsync("ratings.json")));
-
 		// Pages + ViewModels
 		builder.Services.AddTransient<RecipesOverviewPage>();
 		builder.Services.AddTransient<RecipesOverviewViewModel>();
 		builder.Services.AddTransient<RecipeDetailPage>();
 		builder.Services.AddTransient<RecipeDetailViewModel>();
-		builder.Services.AddTransient<ReviewsPage>();
-		builder.Services.AddTransient<RecipeRatingsDetailViewModel>();
 
 #if DEBUG
 		builder.Logging.AddDebug();
