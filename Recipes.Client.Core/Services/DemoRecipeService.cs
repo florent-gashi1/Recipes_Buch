@@ -6,7 +6,7 @@ namespace Recipes.Client.Core.Services;
 // Later (Chapter 10) another implementation can load from an API, without changing the ViewModels.
 public class DemoRecipeService : IRecipeService
 {
-    private const int NumberOfDemoRecipes = 2000;
+    private const int NumberOfDemoRecipes = 20;
 
     private static readonly string[] DemoTitles =
     {
