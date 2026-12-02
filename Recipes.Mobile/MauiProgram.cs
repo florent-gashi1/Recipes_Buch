@@ -1,6 +1,8 @@
 ﻿using Microsoft.Extensions.Logging;
+using Recipes.Client.Core.Navigation;
 using Recipes.Client.Core.Services;
 using Recipes.Client.Core.ViewModels;
+using Recipes.Mobile.Navigation;
 
 namespace Recipes.Mobile;
 
@@ -17,13 +19,13 @@ public static class MauiProgram
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 			});
 
-		// DI: register everything the container should be able to create.
-		//   Singleton → one shared instance for the whole app
-		//   Transient → a new instance every time it is requested
+		// DI: "if someone needs the interface on the left, create the class on the right"
+		//   Singleton → created once, everyone gets the same object
+		//   Transient → created new every time
 
-		// Services
-		builder.Services.AddSingleton<IRecipeService, DemoRecipeService>();   // builds 2000 recipes → only once
-		builder.Services.AddSingleton<IFavoritesService, FavoritesService>(); // keeps state → must be shared
+		// Services (the container does "new DemoRecipeService()" for us)
+		builder.Services.AddSingleton<IRecipeService, DemoRecipeService>();
+		builder.Services.AddSingleton<INavigationService, NavigationService>();
 
 		// Pages + ViewModels
 		builder.Services.AddTransient<RecipesOverviewPage>();
