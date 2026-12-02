@@ -3,7 +3,7 @@ using Recipes.Client.Core.Models;
 namespace Recipes.Client.Core.Services;
 
 // DI: fills the methods of IRecipeService with test data (there is no real API yet).
-public class DemoRecipeService : IRecipeService
+public class RecipeService : IRecipeService
 {
     // The test data
     private readonly List<RecipeSummary> _recipes = new()
