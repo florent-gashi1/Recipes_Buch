@@ -85,17 +85,6 @@ public class RecipesOverviewPage : ContentPage
 
     private static View CreateRecipeRow()
     {
-        var favoriteLabel = new Label
-        {
-            Text = "★",
-            TextColor = Colors.Orange,
-            FontSize = 18,
-            VerticalOptions = LayoutOptions.Center
-        };
-        // Messaging: OneWay, because IsFavorite can now change (FavoriteUpdateMessage)
-        favoriteLabel.SetBinding(IsVisibleProperty,
-            nameof(RecipeListItemViewModel.IsFavorite), BindingMode.OneWay);
-
         var titleLabel = new Label { FontSize = 16, VerticalOptions = LayoutOptions.Center };
         titleLabel.SetBinding(Label.TextProperty,
             nameof(RecipeListItemViewModel.Title), BindingMode.OneTime);
@@ -114,14 +103,12 @@ public class RecipesOverviewPage : ContentPage
             ColumnSpacing = 8,
             ColumnDefinitions =
             {
-                new ColumnDefinition(GridLength.Auto),
                 new ColumnDefinition(GridLength.Star),
                 new ColumnDefinition(GridLength.Auto)
             }
         };
-        row.Add(favoriteLabel, column: 0);
-        row.Add(titleLabel, column: 1);
-        row.Add(removeButton, column: 2);
+        row.Add(titleLabel, column: 0);
+        row.Add(removeButton, column: 1);
         return row;
     }
 }
