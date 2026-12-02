@@ -2,61 +2,41 @@ using Recipes.Client.Core.ViewModels;
 
 namespace Recipes.Mobile;
 
+// View: only displays, all data comes from the ViewModel through bindings
 public class RecipeDetailPage : ContentPage
 {
-    // DI: the ViewModel is injected, the page doesn't create it with "new".
+    // DI: the ViewModel is injected, the page doesn't create it with "new"
     public RecipeDetailPage(RecipeDetailViewModel viewModel)
     {
-        var titleLabel = new Label
-        {
-            FontAttributes = FontAttributes.Bold,
-            FontSize = 22
-        };
-        titleLabel.SetBinding(
-            Label.TextProperty,
-            nameof(RecipeDetailViewModel.Title),
-            BindingMode.OneWay);
+        // Binding: shows RecipeDetailViewModel.Title
+        var titleLabel = new Label { FontSize = 22, FontAttributes = FontAttributes.Bold };
+        titleLabel.SetBinding(Label.TextProperty, nameof(RecipeDetailViewModel.Title));
 
-        var servingsLabel = new Label
-        {
-            Margin = new Thickness(10, 0),
-            FontAttributes = FontAttributes.Bold,
-            VerticalOptions = LayoutOptions.Center
-        };
-        servingsLabel.SetBinding(
-            Label.TextProperty,
-            "IngredientsList.NumberOfServings",
-            BindingMode.OneWay);
+        // Binding: the label shows the servings, the stepper changes them
+        var servingsLabel = new Label { VerticalOptions = LayoutOptions.Center };
+        servingsLabel.SetBinding(Label.TextProperty,
+            new Binding("IngredientsList.NumberOfServings", stringFormat: "Number of servings: {0}"));
 
         var servingsStepper = new Stepper { Minimum = 1, Maximum = 8 };
-        servingsStepper.SetBinding(
-            Stepper.ValueProperty,
-            "IngredientsList.NumberOfServings",
-            BindingMode.TwoWay);
+        servingsStepper.SetBinding(Stepper.ValueProperty, "IngredientsList.NumberOfServings");
 
-        var servingsSection = new HorizontalStackLayout
-        {
-            Padding = 10,
-            Children =
-            {
-                new Label { Text = "Number of servings:", VerticalOptions = LayoutOptions.Center },
-                servingsLabel,
-                servingsStepper
-            }
-        };
-
-        // Collections: the ingredients list
-        var ingredientsSection = CreateIngredientsSection();
+        // BindableLayout: one row per ingredient
+        var ingredientsList = new VerticalStackLayout { Spacing = 10 };
+        ingredientsList.SetBinding(BindableLayout.ItemsSourceProperty, "IngredientsList.Ingredients");
+        BindableLayout.SetItemTemplate(ingredientsList, new DataTemplate(CreateIngredientRow));
 
         Content = new ScrollView
         {
             Content = new VerticalStackLayout
             {
-                Padding = 10,
+                Padding = 20,
+                Spacing = 15,
                 Children =
                 {
-                    titleLabel, servingsSection,
-                    ingredientsSection
+                    titleLabel,
+                    new HorizontalStackLayout { Spacing = 10, Children = { servingsLabel, servingsStepper } },
+                    new Label { Text = "Ingredients", FontAttributes = FontAttributes.Bold },
+                    ingredientsList
                 }
             }
         };
@@ -64,54 +44,20 @@ public class RecipeDetailPage : ContentPage
         BindingContext = viewModel;
     }
 
-    // BindableLayout: ingredients list
-    private static View CreateIngredientsSection()
-    {
-        var ingredientsStack = new VerticalStackLayout { Margin = new Thickness(0, 10), Spacing = 10 };
-
-        // BindableLayout: ItemsSource (what to show)
-        ingredientsStack.SetBinding(
-            BindableLayout.ItemsSourceProperty,
-            "IngredientsList.Ingredients",
-            BindingMode.OneTime);
-
-        // BindableLayout: ItemTemplate (how one item looks)
-        BindableLayout.SetItemTemplate(ingredientsStack, new DataTemplate(CreateIngredientRow));
-
-        return new VerticalStackLayout
-        {
-            Padding = 10,
-            Children =
-            {
-                new Label
-                {
-                    Text = "Ingredients", FontAttributes = FontAttributes.Italic | FontAttributes.Bold, FontSize = 16
-                },
-                ingredientsStack
-            }
-        };
-    }
-
-    // DataTemplate: one ingredient row, BindingContext = one ingredient
+    // DataTemplate: one ingredient, e.g. "Parmesan: 50 g"
     private static View CreateIngredientRow()
     {
-        var nameLabel = new Label
-            { FontAttributes = FontAttributes.Bold, FontSize = 16, VerticalOptions = LayoutOptions.Center };
-        nameLabel.SetBinding(Label.TextProperty, new Binding(
-            nameof(RecipeIngredientViewModel.IngredientName), BindingMode.OneTime, stringFormat: "{0}:"));
+        var nameLabel = new Label { FontAttributes = FontAttributes.Bold };
+        nameLabel.SetBinding(Label.TextProperty,
+            new Binding(nameof(RecipeIngredientViewModel.IngredientName), stringFormat: "{0}:"));
 
-        var amountLabel = new Label { VerticalOptions = LayoutOptions.Center };
-        amountLabel.SetBinding(Label.TextProperty, new Binding(
-            nameof(RecipeIngredientViewModel.DisplayAmount), BindingMode.OneWay, stringFormat: "{0:0.##}"));
+        var amountLabel = new Label();
+        amountLabel.SetBinding(Label.TextProperty,
+            new Binding(nameof(RecipeIngredientViewModel.DisplayAmount), stringFormat: "{0:0.##}"));
 
-        var measurementLabel = new Label { VerticalOptions = LayoutOptions.Center };
-        measurementLabel.SetBinding(Label.TextProperty,
-            nameof(RecipeIngredientViewModel.Measurement), BindingMode.OneTime);
+        var measurementLabel = new Label();
+        measurementLabel.SetBinding(Label.TextProperty, nameof(RecipeIngredientViewModel.Measurement));
 
-        return new HorizontalStackLayout
-        {
-            Spacing = 5,
-            Children = { nameLabel, amountLabel, measurementLabel }
-        };
+        return new HorizontalStackLayout { Spacing = 5, Children = { nameLabel, amountLabel, measurementLabel } };
     }
 }
