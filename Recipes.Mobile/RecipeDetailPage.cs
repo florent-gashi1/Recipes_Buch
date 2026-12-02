@@ -17,45 +17,6 @@ public class RecipeDetailPage : ContentPage
             nameof(RecipeDetailViewModel.Title),
             BindingMode.OneWay);
 
-        // Messaging: this button changes the favorite → the overview list updates its ★
-        var favoriteButton = new Button();
-        favoriteButton.SetBinding(Button.TextProperty, nameof(RecipeDetailViewModel.FavoriteButtonText));
-        favoriteButton.SetBinding(Button.CommandProperty, nameof(RecipeDetailViewModel.ToggleFavoriteCommand));
-
-        var allergenCheckBox = new CheckBox();
-        allergenCheckBox.SetBinding(
-            CheckBox.IsCheckedProperty,
-            nameof(RecipeDetailViewModel.ShowAllergenInformation),
-            BindingMode.OneWayToSource);
-
-        var allergenLabel = new Label { Text = "allergen information" };
-        allergenLabel.SetBinding(
-            IsVisibleProperty,
-            nameof(RecipeDetailViewModel.ShowAllergenInformation),
-            BindingMode.OneWay);
-
-        var allergenSection = new VerticalStackLayout
-        {
-            Padding = 10,
-            Children =
-            {
-                new HorizontalStackLayout
-                {
-                    Children =
-                    {
-                        new Label
-                        {
-                            FontAttributes = FontAttributes.Italic,
-                            Text = "Show Allergen information",
-                            VerticalOptions = LayoutOptions.Center
-                        },
-                        allergenCheckBox
-                    }
-                },
-                allergenLabel
-            }
-        };
-
         var servingsLabel = new Label
         {
             Margin = new Thickness(10, 0),
@@ -94,7 +55,7 @@ public class RecipeDetailPage : ContentPage
                 Padding = 10,
                 Children =
                 {
-                    titleLabel, favoriteButton, allergenSection, servingsSection,
+                    titleLabel, servingsSection,
                     ingredientsSection
                 }
             }
@@ -122,7 +83,10 @@ public class RecipeDetailPage : ContentPage
             Padding = 10,
             Children =
             {
-                new Label { Text = "Ingredients", FontAttributes = FontAttributes.Italic | FontAttributes.Bold, FontSize = 16 },
+                new Label
+                {
+                    Text = "Ingredients", FontAttributes = FontAttributes.Italic | FontAttributes.Bold, FontSize = 16
+                },
                 ingredientsStack
             }
         };
@@ -131,7 +95,8 @@ public class RecipeDetailPage : ContentPage
     // DataTemplate: one ingredient row, BindingContext = one ingredient
     private static View CreateIngredientRow()
     {
-        var nameLabel = new Label { FontAttributes = FontAttributes.Bold, FontSize = 16, VerticalOptions = LayoutOptions.Center };
+        var nameLabel = new Label
+            { FontAttributes = FontAttributes.Bold, FontSize = 16, VerticalOptions = LayoutOptions.Center };
         nameLabel.SetBinding(Label.TextProperty, new Binding(
             nameof(RecipeIngredientViewModel.IngredientName), BindingMode.OneTime, stringFormat: "{0}:"));
 
