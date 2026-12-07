@@ -23,6 +23,12 @@ public class RecipesOverviewPage : ContentPage
         layout.Add(CreateStatusLabel(), column: 0, row: 1);
         layout.Add(CreateRecipeList(), column: 0, row: 2);
 
+        // Navigation 2: "Info" button at the top right, runs GoToAboutCommand
+        var infoButton = new ToolbarItem { Text = "Info" };
+        infoButton.SetBinding(MenuItem.CommandProperty,
+            nameof(RecipesOverviewViewModel.GoToAboutCommand));
+        ToolbarItems.Add(infoButton);
+
         Content = layout;
         BindingContext = viewModel;
     }

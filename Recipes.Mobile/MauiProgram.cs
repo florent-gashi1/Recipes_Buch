@@ -23,8 +23,8 @@ public static class MauiProgram
 		//   Singleton → created once, everyone gets the same object
 		//   Transient → created new every time
 
-		// Services (the container does "new DemoRecipeService()" for us)
-		builder.Services.AddSingleton<IRecipeService, DemoRecipeService>();
+		// Services (the container does "new RecipeService()" for us)
+		builder.Services.AddSingleton<IRecipeService, RecipeService>();
 		builder.Services.AddSingleton<INavigationService, NavigationService>();
 
 		// Pages + ViewModels
@@ -32,6 +32,8 @@ public static class MauiProgram
 		builder.Services.AddTransient<RecipesOverviewViewModel>();
 		builder.Services.AddTransient<RecipeDetailPage>();
 		builder.Services.AddTransient<RecipeDetailViewModel>();
+		builder.Services.AddTransient<AboutPage>();        // Navigation 2
+		builder.Services.AddTransient<AboutViewModel>();   // Navigation 2
 
 #if DEBUG
 		builder.Logging.AddDebug();

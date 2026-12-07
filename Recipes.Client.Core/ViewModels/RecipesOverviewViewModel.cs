@@ -39,6 +39,7 @@ public class RecipesOverviewViewModel : ObservableObject
     }
 
     public IAsyncRelayCommand NavigateToSelectedDetailCommand { get; }
+    public IAsyncRelayCommand GoToAboutCommand { get; }   // Navigation 2
     public IRelayCommand AddRecipeCommand { get; }
     public IRelayCommand<RecipeListItemViewModel> RemoveRecipeCommand { get; }
 
@@ -51,6 +52,7 @@ public class RecipesOverviewViewModel : ObservableObject
         _navigationService = navigationService;
 
         NavigateToSelectedDetailCommand = new AsyncRelayCommand(NavigateToSelectedDetail);
+        GoToAboutCommand = new AsyncRelayCommand(_navigationService.GoToAbout);   // Navigation 2
         AddRecipeCommand = new RelayCommand(AddRecipe, CanAddRecipe);
         RemoveRecipeCommand = new RelayCommand<RecipeListItemViewModel>(RemoveRecipe);
 

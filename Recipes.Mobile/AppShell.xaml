@@ -6,16 +6,12 @@
     xmlns:local="clr-namespace:Recipes.Mobile"
     Title="Recipes.Mobile">
 
-    <!-- Collections: tab 1 = CollectionView, tab 2 = BindableLayout -->
+    <!-- The detail page is no tab anymore, you navigate to it (NavigationService). -->
     <TabBar>
         <ShellContent
             Title="Recipes"
             ContentTemplate="{DataTemplate local:RecipesOverviewPage}"
             Route="RecipesOverviewPage" />
-        <ShellContent
-            Title="Recipe"
-            ContentTemplate="{DataTemplate local:RecipeDetailPage}"
-            Route="RecipeDetailPage" />
     </TabBar>
 
 </Shell>
